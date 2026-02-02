@@ -1,8 +1,10 @@
 <template>
   <div class="auth-container">
+    <div class="auth-bg" :style="{ backgroundImage: `url(${bgUrl})` }"></div>
     <div class="auth-card">
     <h1>PHILIPPINES GOLD RATE LIVE CALCULATOR</h1>
       <h2>Login</h2>
+    
       <form @submit.prevent="handleLogin">
         <div class="form-group">
           <label for="username">Username:</label>
@@ -30,6 +32,7 @@
         Don't have an account? <router-link to="/register">Register here</router-link>
       </p>
       <p v-if="error" class="error">{{ error }}</p>
+      <p style="color:grey; display:flex; justify-content:center;">LAWRENCE G. MINDANAO 4IT-D</p>
     </div>
   </div>
 </template>
@@ -37,6 +40,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import bgUrl from '../assets/gold-bg.png'
 
 const router = useRouter()
 const form = ref({
@@ -71,16 +75,14 @@ const handleLogin = () => {
   position: relative;
 }
 
-.auth-container::before {
-  content: '';
+.auth-bg {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('/src/assets/gold-bg.png') center/cover;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
   opacity: 0.15;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .auth-card {
@@ -91,6 +93,8 @@ const handleLogin = () => {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
   width: 700px;
   border: 1px solid rgba(255, 215, 0, 0.3);
+  position: relative;
+  z-index: 1;
 }
 
 h2 {
