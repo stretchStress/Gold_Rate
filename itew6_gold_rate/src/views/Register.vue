@@ -1,5 +1,6 @@
 <template>
   <div class="auth-container">
+    <div class="auth-bg" :style="{ backgroundImage: `url(${bgUrl})` }"></div>
     <div class="auth-card">
       <h2>Register</h2>
       <form @submit.prevent="handleRegister">
@@ -47,6 +48,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import bgUrl from '../assets/gold-bg.png'
 
 const router = useRouter()
 const form = ref({
@@ -105,16 +107,14 @@ const handleRegister = () => {
   position: relative;
 }
 
-.auth-container::before {
-  content: '';
+.auth-bg {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('/src/assets/gold-bg.png') center/cover;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
   opacity: 0.15;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .auth-card {
@@ -125,6 +125,8 @@ const handleRegister = () => {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
   width: 600px;
   border: 1px solid rgba(255, 215, 0, 0.3);
+  position: relative;
+  z-index: 1;
 }
 
 h2 {
