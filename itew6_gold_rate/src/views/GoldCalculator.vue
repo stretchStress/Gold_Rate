@@ -1,6 +1,6 @@
 <template>
   <div class="calculator-container">
-    <div class="background-overlay"></div>
+    <div class="background-overlay" :style="{ backgroundImage: `url(${bgUrl})` }"></div>
     
     <header class="calculator-header">
       <div class="header-content">
@@ -23,73 +23,13 @@
     </header>
 
     <main class="calculator-main">
-      <div class="controls-section">
-        <div class="input-controls">
-          <div class="control-group">
-            <label for="masterGoldRate">Master Gold Rate (₹/g)</label>
-            <input 
-              type="number" 
-              id="masterGoldRate" 
-              v-model.number="masterForm.goldRate" 
-              min="0" 
-              step="0.01"
-              placeholder="Enter gold rate"
-              @input="updateAllCalculators"
-            />
-          </div>
-          
-          <div class="control-group">
-            <label for="masterGrams">Weight (grams)</label>
-            <input 
-              type="number" 
-              id="masterGrams" 
-              v-model.number="masterForm.grams" 
-              min="0" 
-              step="0.01"
-              placeholder="Enter weight"
-              @input="updateAllCalculators"
-            />
-          </div>
-          
-          <div class="control-group">
-            <label for="masterMakingCharge">Making Charge (₹)</label>
-            <input 
-              type="number" 
-              id="masterMakingCharge" 
-              v-model.number="masterForm.makingCharge" 
-              min="0" 
-              step="0.01"
-              placeholder="Enter making charge"
-              @input="updateAllCalculators"
-            />
-          </div>
-        </div>
-        
-        <div class="action-buttons">
-          <button @click="calculateAll" class="calculate-all-btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-              <line x1="9" y1="9" x2="15" y2="15"></line>
-              <line x1="15" y1="9" x2="9" y2="15"></line>
-            </svg>
-            Calculate All
-          </button>
-          <button @click="resetAll" class="reset-btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="1 4 1 10 7 10"></polyline>
-              <path d="M3.51 15a9 9 0 102.13-9.36L1 10"></path>
-            </svg>
-            Reset All
-          </button>
-        </div>
-      </div>
-
       <div class="calculators-grid">
         <GoldCalculatorCard 
           v-for="karat in karats" 
-          :key="karat.value"
-          :karat="karat.value"
-          :form-data="formData[karat.value]"
+          :key="karat.karat"
+          :karat="karat.karat"
+          :rate="karat.rate"
+          :form-data="formData[karat.karat]"
           @calculate="handleCalculation"
         />
       </div>
@@ -114,30 +54,25 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import GoldCalculatorCard from '../components/GoldCalculatorCard.vue'
+import bgUrl from '../assets/gold-bg.png'
 
 const router = useRouter()
 const currentUser = ref(null)
 
 const karats = [
-  { label: '24K', value: 24 },
-  { label: '22K', value: 22 },
-  { label: '18K', value: 18 },
-  { label: '14K', value: 14 },
-  { label: '10K', value: 10 }
+  { label: '24K', karat: 24, rate: 8668.86 },
+  { label: '22K', karat: 22, rate: 8036.22 },
+  { label: '18K', karat: 18, rate: 6575.96 },
+  { label: '14K', karat: 14, rate: 5107.5 },
+  { label: '10K', karat: 10, rate: 3645.24 }
 ]
 
-const masterForm = ref({
-  goldRate: '',
-  grams: '',
-  makingCharge: ''
-})
-
 const formData = ref({
-  24: { goldRate: '', grams: '', makingCharge: '' },
-  22: { goldRate: '', grams: '', makingCharge: '' },
-  18: { goldRate: '', grams: '', makingCharge: '' },
-  14: { goldRate: '', grams: '', makingCharge: '' },
-  10: { goldRate: '', grams: '', makingCharge: '' }
+  24: { grams: '', makingCharge: '' },
+  22: { grams: '', makingCharge: '' },
+  18: { grams: '', makingCharge: '' },
+  14: { grams: '', makingCharge: '' },
+  10: { grams: '', makingCharge: '' }
 })
 
 const results = ref([])
@@ -150,52 +85,6 @@ onMounted(() => {
     currentUser.value = JSON.parse(user)
   }
 })
-
-const updateAllCalculators = () => {
-  karats.forEach(karat => {
-    formData.value[karat.value] = { ...masterForm.value }
-  })
-}
-
-const calculateAll = () => {
-  updateAllCalculators()
-  setTimeout(() => {
-    results.value = []
-    karats.forEach(karat => {
-      if (masterForm.value.goldRate && masterForm.value.grams && masterForm.value.makingCharge) {
-        const purityFactor = karat.value / 24
-        const baseValue = masterForm.value.goldRate * masterForm.value.grams * purityFactor
-        const subtotal = baseValue + masterForm.value.makingCharge
-        const tax = subtotal * 0.12
-        const result = subtotal + tax
-        
-        results.value.push({
-          karat: karat.value,
-          result: result,
-          baseValue: baseValue,
-          subtotal: subtotal,
-          tax: tax
-        })
-      }
-    })
-  }, 100)
-}
-
-const resetAll = () => {
-  masterForm.value = {
-    goldRate: '',
-    grams: '',
-    makingCharge: ''
-  }
-  formData.value = {
-    24: { goldRate: '', grams: '', makingCharge: '' },
-    22: { goldRate: '', grams: '', makingCharge: '' },
-    18: { goldRate: '', grams: '', makingCharge: '' },
-    14: { goldRate: '', grams: '', makingCharge: '' },
-    10: { goldRate: '', grams: '', makingCharge: '' }
-  }
-  results.value = []
-}
 
 const handleCalculation = (calculationResult) => {
   const existingIndex = results.value.findIndex(r => r.karat === calculationResult.karat)
@@ -230,9 +119,17 @@ const logout = () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: url('/src/assets/gold-bg.png') center/cover;
+  background-position: center;
+  background-size: cover;
   opacity: 0.1;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.calculator-header,
+.calculator-main {
+  position: relative;
+  z-index: 1;
 }
 
 .calculator-header {

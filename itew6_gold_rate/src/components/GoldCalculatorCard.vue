@@ -6,17 +6,9 @@
     </div>
     
     <div class="card-body">
-      <div class="input-group">
-        <label for="goldRate">Gold Rate (₹/g)</label>
-        <input 
-          type="number" 
-          id="goldRate" 
-          v-model.number="localForm.goldRate" 
-          min="0" 
-          step="0.01"
-          placeholder="0.00"
-          @input="calculate"
-        />
+      <div class="rate-display">
+        <span class="rate-label">Rate (₹/g)</span>
+        <span class="rate-value">₹{{ formatCurrency(rate) }}</span>
       </div>
       
       <div class="input-group">
@@ -86,6 +78,10 @@ const props = defineProps({
     type: Number,
     required: true
   },
+  rate: {
+    type: Number,
+    required: true
+  },
   formData: {
     type: Object,
     default: () => ({})
@@ -95,7 +91,6 @@ const props = defineProps({
 const emit = defineEmits(['calculate'])
 
 const localForm = ref({
-  goldRate: props.formData.goldRate || '',
   grams: props.formData.grams || '',
   makingCharge: props.formData.makingCharge || ''
 })
@@ -119,7 +114,7 @@ watch(() => props.formData, (newData) => {
 }, { deep: true })
 
 const calculate = () => {
-  if (!localForm.value.goldRate || !localForm.value.grams || !localForm.value.makingCharge) {
+  if (!localForm.value.grams || !localForm.value.makingCharge) {
     localResult.value = 0
     baseValue.value = 0
     subtotal.value = 0
@@ -127,14 +122,14 @@ const calculate = () => {
     return
   }
 
-  const purityFactor = props.karat / 24
-  baseValue.value = localForm.value.goldRate * localForm.value.grams * purityFactor
+  baseValue.value = props.rate * localForm.value.grams
   subtotal.value = baseValue.value + localForm.value.makingCharge
   tax.value = subtotal.value * 0.12
   localResult.value = subtotal.value + tax.value
   
   emit('calculate', {
     karat: props.karat,
+    rate: props.rate,
     result: localResult.value,
     baseValue: baseValue.value,
     subtotal: subtotal.value,
@@ -200,6 +195,28 @@ const formatCurrency = (value) => {
   color: #666;
   font-size: 0.9rem;
   font-weight: 500;
+}
+
+.rate-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  background: rgba(255, 215, 0, 0.12);
+  border: 1px solid rgba(255, 215, 0, 0.25);
+}
+
+.rate-label {
+  color: #666;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.rate-value {
+  font-weight: 800;
+  color: #333;
 }
 
 .input-group {
